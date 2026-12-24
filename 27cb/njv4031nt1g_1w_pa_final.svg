@@ -1,0 +1,263 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 700" width="1180" height="700">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .border { fill: none; stroke: #222222; stroke-width: 2; }
+      .wire { fill: none; stroke: #007700; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .comp { fill: none; stroke: #8b0000; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .comp-fill { fill: #8b0000; stroke: #8b0000; stroke-width: 1; }
+      .box { fill: #fff8f8; stroke: #8b0000; stroke-width: 2; }
+      .dash { fill: none; stroke: #2b6cb0; stroke-width: 1.4; stroke-dasharray: 5,4; }
+      .dot { fill: #007700; }
+      .port { fill: #ffffff; stroke: #004499; stroke-width: 2; }
+      .ref { font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; font-weight: bold; fill: #003388; }
+      .val { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; fill: #222222; }
+      .label { font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; font-weight: bold; fill: #8b0000; }
+      .note { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; fill: #333333; }
+      .thnote { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; font-weight: bold; fill: #2b6cb0; }
+      .title { font-family: 'Segoe UI', Arial, sans-serif; font-size: 15px; font-weight: bold; fill: #111111; }
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1180" height="700"/>
+  <rect class="border" x="15" y="15" width="1150" height="670"/>
+
+  <!-- INPUT & GAIN FLATTENING -->
+  <circle class="port" cx="70" cy="250" r="6"/>
+  <text class="label" x="20" y="242">TX_PA_OUT</text>
+  <text class="val" x="24" y="262">50 Ω / +20dBm</text>
+
+  <line class="wire" x1="76" y1="250" x2="112" y2="250"/>
+  <line class="comp" x1="112" y1="250" x2="123" y2="250"/>
+  <line class="comp" x1="123" y1="237" x2="123" y2="263"/>
+  <line class="comp" x1="131" y1="237" x2="131" y2="263"/>
+  <line class="comp" x1="131" y1="250" x2="142" y2="250"/>
+  <text class="ref" x="118" y="229">C1</text>
+  <text class="val" x="110" y="280">100nF</text>
+  <line class="wire" x1="142" y1="250" x2="172" y2="250"/>
+
+  <circle class="dot" cx="172" cy="250" r="3.5"/>
+  <circle class="dot" cx="282" cy="250" r="3.5"/>
+  <polyline class="wire" points="172,250 172,210 197,210"/>
+  <path class="comp" d="M197,210 h8 l4,-7 l8,14 l8,-14 l8,14 l8,-14 l6,14 l4,-7 h6"/>
+  <text class="ref" x="210" y="190">R_in1</text>
+  <text class="val" x="197" y="232">22Ω (0.5W)</text>
+  <polyline class="wire" points="257,210 282,210 282,250"/>
+
+  <polyline class="wire" points="172,250 172,290 212,290"/>
+  <line class="comp" x1="212" y1="290" x2="223" y2="290"/>
+  <line class="comp" x1="223" y1="277" x2="223" y2="303"/>
+  <line class="comp" x1="231" y1="277" x2="231" y2="303"/>
+  <line class="comp" x1="231" y1="290" x2="242" y2="290"/>
+  <text class="ref" x="210" y="271">C_in1</text>
+  <text class="val" x="198" y="320">470pF (C0G)</text>
+  <polyline class="wire" points="242,290 282,290 282,250"/>
+
+  <!-- RL Slope Shunt: R_sh (27 Ohm) + L_sh (180nH) + C_sh (100nF) -->
+  <line class="wire" x1="282" y1="250" x2="365" y2="250"/>
+  <circle class="dot" cx="322" cy="250" r="3.5"/>
+  <line class="wire" x1="322" y1="250" x2="322" y2="265"/>
+  <path class="comp" d="M322,265 v4 l-5,2.5 l10,4.5 l-10,4.5 l10,4.5 l-10,4.5 l5,2.5 v4"/>
+  <text class="ref" x="275" y="284">R_sh</text>
+  <text class="val" x="273" y="298">27Ω*</text>
+  <line class="wire" x1="322" y1="297" x2="322" y2="310"/>
+  <path class="comp" d="M322,310 v5 a4,4 0 0,1 0,8 a4,4 0 0,1 0,8 a4,4 0 0,1 0,8 a4,4 0 0,1 0,8 v5"/>
+  <text class="ref" x="275" y="330">L_sh</text>
+  <text class="val" x="270" y="344">180nH</text>
+  <line class="wire" x1="322" y1="352" x2="322" y2="365"/>
+  <line class="comp" x1="311" y1="365" x2="333" y2="365"/>
+  <line class="comp" x1="311" y1="373" x2="333" y2="373"/>
+  <line class="wire" x1="322" y1="373" x2="322" y2="390"/>
+  <line class="comp" x1="310" y1="390" x2="334" y2="390"/>
+  <line class="comp" x1="314" y1="395" x2="330" y2="395"/>
+  <text class="ref" x="275" y="374">C_sh</text>
+  <text class="val" x="271" y="388">100nF</text>
+
+  <path class="comp" d="M365,250 h8 l4,-7 l8,14 l8,-14 l8,14 l8,-14 l6,14 l4,-7 h6"/>
+  <text class="ref" x="384" y="232">R1</text>
+  <text class="val" x="368" y="276">2.2Ω (0603)</text>
+  <line class="wire" x1="425" y1="250" x2="545" y2="250"/>
+
+  <!-- NFB LOOP: R_f (200 Ohm) + C_f (100nF) + L_f (1.2 uH) -->
+  <circle class="dot" cx="485" cy="250" r="3.5"/>
+  <circle class="dot" cx="732" cy="250" r="3.5"/>
+  <polyline class="wire" points="485,250 485,130 510,130"/>
+  <path class="comp" d="M510,130 h8 l4,-7 l8,14 l8,-14 l8,14 l8,-14 l6,14 l4,-7 h6"/>
+  <text class="ref" x="528" y="109">R_f</text>
+  <text class="val" x="510" y="157">200Ω* (1W)</text>
+  <line class="wire" x1="570" y1="130" x2="592" y2="130"/>
+  <line class="comp" x1="592" y1="130" x2="603" y2="130"/>
+  <line class="comp" x1="603" y1="117" x2="603" y2="143"/>
+  <line class="comp" x1="611" y1="117" x2="611" y2="143"/>
+  <line class="comp" x1="611" y1="130" x2="622" y2="130"/>
+  <text class="ref" x="598" y="109">C_f</text>
+  <text class="val" x="590" y="157">100nF</text>
+  <line class="wire" x1="622" y1="130" x2="644" y2="130"/>
+  <path class="comp" d="M644,130 h8 a5,5 0 0,1 10,0 a5,5 0 0,1 10,0 a5,5 0 0,1 10,0 a5,5 0 0,1 10,0 h8"/>
+  <text class="ref" x="665" y="109">L_f</text>
+  <text class="val" x="655" y="157">1.2uH</text>
+  <polyline class="wire" points="700,130 732,130 732,250"/>
+
+  <!-- MAIN BJT Q2 -->
+  <circle class="comp" cx="574" cy="250" r="28"/>
+  <line class="comp" x1="545" y1="250" x2="562" y2="250"/>
+  <line class="comp" x1="562" y1="231" x2="562" y2="269" stroke-width="3"/>
+  <line class="comp" x1="562" y1="241" x2="588" y2="227"/>
+  <polyline class="comp" points="588,227 588,250 605,250"/>
+  <line class="comp" x1="562" y1="259" x2="588" y2="273"/>
+  <polygon class="comp-fill" points="586,272 576,271 579,264"/>
+  <line class="wire" x1="588" y1="273" x2="588" y2="290"/>
+  <text class="ref" x="606" y="226">Q2 (PA)</text>
+  <text class="val" x="606" y="241">NJV4031NT1G</text>
+  <text class="note" x="606" y="270">(C899946, SOT-223)</text>
+  <line class="wire" x1="605" y1="250" x2="808" y2="250"/>
+
+  <path class="comp" d="M588,290 v5 l-6,3 l12,5 l-12,5 l12,5 l-12,5 l6,3 v5"/>
+  <text class="ref" x="602" y="308">R_E</text>
+  <text class="val" x="602" y="323">1.0Ω (0.5W)</text>
+  <line class="wire" x1="588" y1="326" x2="588" y2="345"/>
+  <line class="comp" x1="576" y1="345" x2="600" y2="345"/>
+  <line class="comp" x1="580" y1="350" x2="596" y2="350"/>
+  <line class="comp" x1="584" y1="355" x2="592" y2="355"/>
+
+  <!-- THERMAL DIODE + FOLLOWER BIAS -->
+  <circle class="port" cx="105" cy="445" r="6"/>
+  <text class="label" x="42" y="450">+12V_PA</text>
+  <line class="wire" x1="111" y1="445" x2="340" y2="445"/>
+
+  <circle class="dot" cx="245" cy="445" r="3.5"/>
+  <line class="wire" x1="245" y1="445" x2="245" y2="458"/>
+  <path class="comp" d="M245,458 v4 l-5,2.5 l10,4.5 l-10,4.5 l10,4.5 l-10,4.5 l5,2.5 v4"/>
+  <text class="ref" x="195" y="476">R_b1</text>
+  <text class="val" x="195" y="490">1.0kΩ</text>
+
+  <line class="wire" x1="245" y1="487" x2="245" y2="510"/>
+  <circle class="dot" cx="245" cy="498" r="3.5"/>
+  <polygon class="comp" points="238,510 252,510 245,524"/>
+  <line class="comp" x1="237" y1="524" x2="253" y2="524"/>
+  <text class="ref" x="195" y="518">D1</text>
+  <text class="val" x="186" y="532">1N4148*</text>
+
+  <line class="wire" x1="245" y1="524" x2="245" y2="538"/>
+  <rect class="comp" x="239" y="538" width="12" height="34"/>
+  <polyline class="wire" points="245,572 258,572 258,555 251,555"/>
+  <polygon class="comp-fill" points="251,555 256,552 256,558"/>
+  <text class="ref" x="195" y="555">VR1</text>
+  <text class="val" x="186" y="569">100Ω VR</text>
+  <line class="wire" x1="245" y1="572" x2="245" y2="592"/>
+  <line class="comp" x1="233" y1="592" x2="257" y2="592"/>
+  <line class="comp" x1="237" y1="597" x2="253" y2="597"/>
+
+  <line class="wire" x1="245" y1="498" x2="318" y2="498"/>
+  <circle class="comp" cx="332" cy="498" r="20"/>
+  <line class="comp" x1="318" y1="498" x2="324" y2="498"/>
+  <line class="comp" x1="324" y1="484" x2="324" y2="512" stroke-width="2.5"/>
+  <line class="comp" x1="324" y1="492" x2="340" y2="480"/>
+  <line class="wire" x1="340" y1="480" x2="340" y2="445"/>
+  <line class="comp" x1="324" y1="504" x2="340" y2="516"/>
+  <polygon class="comp-fill" points="338,515 330,514 333,508"/>
+  <text class="ref" x="358" y="485">Q_bias</text>
+  <text class="val" x="358" y="500">MMBT3904</text>
+  <text class="val" x="358" y="514">/ 2N3904</text>
+
+  <rect class="dash" x="180" y="502" width="82" height="40" rx="5"/>
+  <text class="thnote" x="275" y="582">*D1은 Q2 방열 동박에 밀착</text>
+
+  <polyline class="wire" points="340,516 340,536 452,536 452,445"/>
+  <circle class="dot" cx="395" cy="536" r="3.5"/>
+  <line class="wire" x1="395" y1="536" x2="395" y2="554"/>
+  <line class="comp" x1="384" y1="554" x2="406" y2="554"/>
+  <line class="comp" x1="384" y1="562" x2="406" y2="562"/>
+  <line class="wire" x1="395" y1="562" x2="395" y2="582"/>
+  <line class="comp" x1="383" y1="582" x2="407" y2="582"/>
+  <line class="comp" x1="387" y1="587" x2="403" y2="587"/>
+  <text class="ref" x="410" y="558">C_b</text>
+  <text class="val" x="410" y="572">100nF</text>
+
+  <path class="comp" d="M452,445 v-8 a5,5 0 0,1 0,-10 a5,5 0 0,1 0,-10 a5,5 0 0,1 0,-10 a5,5 0 0,1 0,-10 v-8"/>
+  <text class="ref" x="464" y="410">L_bias</text>
+  <text class="val" x="464" y="425">33uH</text>
+  <line class="wire" x1="452" y1="389" x2="452" y2="352"/>
+  <path class="comp" d="M452,352 v-6 l-6,-3 l12,-6 l-12,-6 l12,-6 l-12,-6 l12,-4 l-6,-3 v-5"/>
+  <text class="ref" x="466" y="320">R_g</text>
+  <text class="val" x="466" y="335">10Ω</text>
+  <line class="wire" x1="452" y1="299" x2="452" y2="250"/>
+  <circle class="dot" cx="452" cy="250" r="3.5"/>
+  <text class="val" x="305" y="554">~0.85V (I_CQ=125mA)</text>
+
+  <!-- DRAIN SUPPLY & OUTPUT XFMR -->
+  <circle class="port" cx="775" cy="60" r="6"/>
+  <text class="label" x="788" y="65">+12V_PA (~0.25A)</text>
+  <line class="wire" x1="775" y1="66" x2="775" y2="120"/>
+
+  <circle class="dot" cx="775" cy="95" r="3.5"/>
+  <line class="wire" x1="775" y1="95" x2="895" y2="95"/>
+  <line class="wire" x1="835" y1="95" x2="835" y2="112"/>
+  <line class="comp" x1="824" y1="112" x2="846" y2="112"/>
+  <line class="comp" x1="824" y1="120" x2="846" y2="120"/>
+  <line class="wire" x1="835" y1="120" x2="835" y2="138"/>
+  <line class="comp" x1="823" y1="138" x2="847" y2="138"/>
+  <line class="comp" x1="827" y1="143" x2="843" y2="143"/>
+  <text class="val" x="815" y="158">100nF</text>
+
+  <line class="wire" x1="895" y1="95" x2="895" y2="112"/>
+  <line class="comp" x1="884" y1="112" x2="906" y2="112"/>
+  <line class="comp" x1="884" y1="120" x2="906" y2="120"/>
+  <text class="val" x="882" y="109">+</text>
+  <line class="wire" x1="895" y1="120" x2="895" y2="138"/>
+  <line class="comp" x1="883" y1="138" x2="907" y2="138"/>
+  <line class="comp" x1="887" y1="143" x2="903" y2="143"/>
+  <text class="val" x="880" y="158">47uF</text>
+
+  <path class="comp" d="M775,120 v10 a5,5 0 0,1 0,10 a5,5 0 0,1 0,10 a5,5 0 0,1 0,10 a5,5 0 0,1 0,10 v10"/>
+  <text class="ref" x="788" y="152">L_RFC</text>
+  <text class="val" x="788" y="168">33uH (1A+)</text>
+  <line class="wire" x1="775" y1="180" x2="775" y2="250"/>
+  <circle class="dot" cx="775" cy="250" r="3.5"/>
+
+  <line class="comp" x1="808" y1="250" x2="819" y2="250"/>
+  <line class="comp" x1="819" y1="237" x2="819" y2="263"/>
+  <line class="comp" x1="827" y1="237" x2="827" y2="263"/>
+  <line class="comp" x1="827" y1="250" x2="838" y2="250"/>
+  <text class="ref" x="810" y="229">C_out</text>
+  <text class="val" x="806" y="280">100nF</text>
+  <line class="wire" x1="838" y1="250" x2="880" y2="250"/>
+
+  <path class="comp" d="M880,250 v12 a5,5 0 0,1 0,10 a5,5 0 0,1 0,10 a5,5 0 0,1 0,10 a5,5 0 0,1 0,10 v18"/>
+  <line class="wire" x1="880" y1="320" x2="880" y2="342"/>
+  <line class="comp" x1="868" y1="342" x2="892" y2="342"/>
+  <line class="comp" x1="872" y1="347" x2="888" y2="347"/>
+  <line class="comp" x1="876" y1="352" x2="884" y2="352"/>
+
+  <line class="comp" x1="898" y1="242" x2="898" y2="328"/>
+  <line class="comp" x1="903" y1="242" x2="903" y2="328"/>
+  <text class="ref" x="890" y="220">T1</text>
+  <text class="val" x="870" y="235">BN43-202</text>
+  <text class="val" x="842" y="372">2T (11.56uH) : 3T (26.01uH)</text>
+
+  <path class="comp" d="M923,250 v6 a5,5 0 0,0 0,10 a5,5 0 0,0 0,10 a5,5 0 0,0 0,10 a5,5 0 0,0 0,10 a5,5 0 0,0 0,10 a5,5 0 0,0 0,10 v14"/>
+  <line class="wire" x1="923" y1="320" x2="923" y2="342"/>
+  <line class="comp" x1="911" y1="342" x2="935" y2="342"/>
+  <line class="comp" x1="915" y1="347" x2="931" y2="347"/>
+  <line class="comp" x1="919" y1="352" x2="927" y2="352"/>
+
+  <line class="wire" x1="923" y1="250" x2="962" y2="250"/>
+  <rect class="box" x="962" y="223" width="95" height="54" rx="4"/>
+  <text class="ref" x="980" y="246">50Ω LPF</text>
+  <text class="val" x="971" y="265">(1-30 MHz용)</text>
+
+  <line class="wire" x1="1057" y1="250" x2="1088" y2="250"/>
+  <circle class="port" cx="1094" cy="250" r="6"/>
+  <text class="label" x="1105" y="244">RF OUT</text>
+  <text class="val" x="1105" y="262">50 Ω / 1W</text>
+  <text class="val" x="1105" y="278">(+30 dBm)</text>
+
+  <text class="note" x="28" y="644">1. *Optimized Values: R_sh = 27Ω, R_f = 200Ω (1W), L_f = 1.2uH (fc ~ 26.5MHz). Adjust VR1 for I_CQ = 120-130mA (V_RE ~ 125mV).</text>
+  <text class="note" x="28" y="664">2. NJV4031NT1G SOT-223 Tab (Pin 4) = Collector (+12V_PA). Provide &gt;=650mm2 copper pad + thermal vias. Bond D1 next to Q2 pad.</text>
+
+  <rect class="border" x="775" y="595" width="390" height="90"/>
+  <line class="border" x1="775" y1="625" x2="1165" y2="625"/>
+  <text class="title" x="788" y="616">FINAL: NJV4031NT1G 1W PA (1-30 MHz)</text>
+  <text class="val" x="788" y="645">Opt: R_sh=27Ω, R_f=200Ω, L_f=1.2uH  |  LCSC: C899946</text>
+  <text class="val" x="788" y="663">Input: +20dBm -&gt; Output: +30dBm (1W)  |  T1: BN43-202</text>
+</svg>
