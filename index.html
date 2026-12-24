@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>FIDES Inc | LTspice Smith Chart Viewer</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 16px;
+    font-family: "맑은 고딕", "Malgun Gothic", "Meiryo", "Segoe UI", Arial, sans-serif;
+    background: #f1f5f9;
+    color: #1e293b;
+  }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    background: #1b365d;
+    color: #ffffff;
+    padding: 12px 18px;
+    border-radius: 8px 8px 0 0;
+  }
+  .brand-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-badge {
+    background: #ffffff;
+    color: #1b365d;
+    font-weight: 900;
+    font-size: 15px;
+    letter-spacing: 1px;
+    padding: 6px 12px;
+    border-radius: 5px;
+    white-space: nowrap;
+  }
+  .header h1 { margin: 0; font-size: 17px; }
+  .header span { font-size: 12px; color: #cbd5e1; display: block; margin-top: 2px; }
+  .header a { color: #93c5fd; text-decoration: none; }
+  .header a:hover { text-decoration: underline; }
+
+  .hdr-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .lang-group {
+    display: inline-flex;
+    background: #0f2342;
+    padding: 3px;
+    border-radius: 6px;
+    border: 1px solid #335588;
+    gap: 3px;
+  }
+  .lang-btn {
+    background: transparent;
+    color: #cbd5e1;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .lang-btn:hover { background: #26487a; color: #ffffff; }
+  .lang-btn.active {
+    background: #ffffff;
+    color: #1b365d;
+  }
+
+  /* Tabs */
+  .tab-bar {
+    display: flex;
+    gap: 4px;
+    background: #e2e8f0;
+    padding: 6px 12px 0 12px;
+    border-left: 1px solid #cbd5e1;
+    border-right: 1px solid #cbd5e1;
+    border-bottom: 2px solid #1b365d;
+    border-radius: 0 0 8px 8px;
+    margin-bottom: 14px;
+  }
+  .tab-btn {
+    background: #cbd5e1;
+    color: #334155;
+    border: none;
+    padding: 9px 18px;
+    border-radius: 6px 6px 0 0;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .tab-btn:hover { background: #94a3b8; color: #ffffff; }
+  .tab-btn.active {
+    background: #1b365d;
+    color: #ffffff;
+  }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  .layout {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+  .card {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 14px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .chart-panel { flex: 1 1 560px; min-width: 340px; }
+  .ctrl-panel { flex: 1 1 400px; min-width: 320px; }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  button.act {
+    background: #1d4ed8;
+    color: #fff;
+    border: none;
+    padding: 7px 13px;
+    border-radius: 5px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button.act:hover { background: #1e40af; }
+  button.sec { background: #475569; }
+  button.sec:hover { background: #334155; }
+  button.ok { background: #059669; }
+  button.ok:hover { background: #047857; }
+  label.opt {
+    font-size: 12.5px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    padding: 4px 8px;
+    border-radius: 5px;
+  }
+  input[type="number"], input[type="text"], select {
+    border: 1px solid #94a3b8;
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-size: 12.5px;
+  }
+  textarea {
+    width: 100%;
+    height: 185px;
+    font-family: Consolas, monospace;
+    font-size: 11.5px;
+    padding: 8px;
+    border: 1.5px solid #94a3b8;
+    border-radius: 6px;
+    resize: vertical;
+  }
+  .drop-active { border-color: #1d4ed8; background: #eff6ff; }
+  .readout {
+    margin-top: 10px;
+    padding: 10px 12px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 4px solid #1d4ed8;
+    border-radius: 5px;
+    font-family: Consolas, "맑은 고딕", "Meiryo", monospace;
+    font-size: 12.5px;
+    line-height: 1.6;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 8px 0;
+    font-size: 12.5px;
+    font-weight: bold;
+  }
+  .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+  .swatch { width: 14px; height: 4px; border-radius: 2px; display: inline-block; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    font-size: 11.5px;
+    font-family: Consolas, "맑은 고딕", "Meiryo", monospace;
+  }
+  th {
+    background: #1b365d;
+    color: #fff;
+    padding: 6px 8px;
+    text-align: center;
+  }
+  td {
+    border: 1px solid #e2e8f0;
+    padding: 5px 7px;
+    text-align: center;
+  }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .table-wrap { max-height: 250px; overflow-y: auto; margin-top: 8px; }
+  .hint { font-size: 11.5px; color: #64748b; margin: 6px 0 0 0; }
+
+  /* Guide Tab */
+  .guide-container {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 22px 26px;
+    line-height: 1.65;
+  }
+  .guide-container h2 {
+    color: #1b365d;
+    border-left: 5px solid #1d4ed8;
+    padding-left: 10px;
+    margin-top: 24px;
+    margin-bottom: 10px;
+    font-size: 16.5px;
+  }
+  .guide-container h3 {
+    color: #1e40af;
+    margin-top: 14px;
+    margin-bottom: 6px;
+    font-size: 14px;
+  }
+  .step-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+    margin: 12px 0;
+  }
+  .step-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-top: 4px solid #1d4ed8;
+    border-radius: 6px;
+    padding: 12px 14px;
+  }
+  .step-num {
+    display: inline-block;
+    background: #1d4ed8;
+    color: #fff;
+    font-weight: bold;
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 12px;
+    margin-bottom: 6px;
+  }
+  .callout-warn {
+    background: #fff5f5;
+    border: 1px solid #feb2b2;
+    border-left: 5px solid #dc2626;
+    padding: 11px 14px;
+    border-radius: 5px;
+    margin: 12px 0;
+    font-size: 13.5px;
+  }
+  .callout-tip {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-left: 5px solid #1d4ed8;
+    padding: 11px 14px;
+    border-radius: 5px;
+    margin: 12px 0;
+    font-size: 13.5px;
+  }
+  pre.sample-code {
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-family: Consolas, monospace;
+    font-size: 12px;
+    overflow-x: auto;
+    margin: 6px 0 10px 0;
+  }
+  .guide-table {
+    font-family: inherit;
+    font-size: 13px;
+  }
+  .guide-table td { text-align: left; padding: 7px 10px; }
+  .footer {
+    margin-top: 16px;
+    text-align: center;
+    font-size: 12px;
+    color: #475569;
+  }
+  .footer a { color: #1d4ed8; text-decoration: none; }
+  .footer a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="brand-wrap">
+    <div class="brand-badge">FIDES Inc</div>
+    <div>
+      <h1 id="hdrTitle">FIDES Inc Paris France — LTspice Smith Chart Viewer</h1>
+      <span><span id="hdrSub">LTspice Export (.txt) 자동 파싱</span> &nbsp;|&nbsp; <a href="mailto:info@standbyzero.org">info@standbyzero.org</a> &nbsp;|&nbsp; <a href="https://www.standbyzero.com" target="_blank" rel="noopener">www.standbyzero.com</a></span>
+    </div>
+  </div>
+  <div class="hdr-actions">
+    <div class="lang-group" aria-label="Language Selector">
+      <button id="langKo" class="lang-btn active" onclick="setLang('ko')">한국어</button>
+      <button id="langEn" class="lang-btn" onclick="setLang('en')">English</button>
+      <button id="langFr" class="lang-btn" onclick="setLang('fr')">Français</button>
+      <button id="langJa" class="lang-btn" onclick="setLang('ja')">日本語</button>
+    </div>
+    <button id="btnExportSvg" class="act ok" onclick="downloadSVG()">SVG 이미지 저장</button>
+  </div>
+</div>
+
+<!-- Tab Navigation -->
+<div class="tab-bar">
+  <button id="btnTabViewer" class="tab-btn active" onclick="switchTab('viewer')">스미스차트 뷰어</button>
+  <button id="btnTabGuide" class="tab-btn" onclick="switchTab('guide')">사용법 및 LTspice 가이드</button>
+</div>
+
+<!-- ==================== TAB 1: VIEWER ==================== -->
+<div id="tabViewer" class="tab-content active">
+  <div class="layout">
+    <!-- Left: Interactive Smith Chart -->
+    <div class="card chart-panel">
+      <div class="toolbar">
+        <label class="opt"><span id="lblTitle">제목:</span> <input id="chartTitle" type="text" value="RF PA Smith Chart" style="width:140px" oninput="plotData()"></label>
+        <label class="opt">Z0 (Ω): <input id="z0Input" type="number" value="50" min="1" step="1" style="width:56px" onchange="plotData()"></label>
+        <label class="opt"><input id="chkVswr2" type="checkbox" checked onchange="plotData()"> <span id="lblVswr2">VSWR 2:1</span></label>
+        <label class="opt"><input id="chkVswr15" type="checkbox" onchange="plotData()"> <span id="lblVswr15">VSWR 1.5:1</span></label>
+        <label class="opt"><input id="chkYGrid" type="checkbox" onchange="plotData()"> <span id="lblYGrid">Y 격자</span></label>
+        <label class="opt"><span id="lblType">타입:</span>
+          <select id="dataType" onchange="plotData()">
+            <option id="optAuto" value="auto">자동 (S/Z)</option>
+            <option id="optS" value="s">S-파라미터 (Γ)</option>
+            <option id="optZ" value="z">임피던스 (Z→Γ)</option>
+          </select>
+        </label>
+      </div>
+
+      <div id="legend" class="legend"></div>
+
+      <div style="text-align:center;">
+        <svg id="smithSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 675" style="width:100%; max-width:600px; height:auto; cursor:crosshair;"></svg>
+      </div>
+
+      <div id="readout" class="readout"></div>
+    </div>
+
+    <!-- Right: Paste / File Input & Table -->
+    <div class="card ctrl-panel">
+      <div class="toolbar">
+        <button id="btnPlot" class="act" onclick="plotData()">스미스차트 그리기</button>
+        <button id="btnSample" class="act sec" onclick="loadSample()">샘플 데이터</button>
+        <button id="btnClear" class="act sec" onclick="clearInput()">지우기</button>
+        <input id="fileInput" type="file" accept=".txt,.csv,.dat" style="font-size:12px;">
+      </div>
+
+      <textarea id="rawInput"></textarea>
+      <p id="hintText" class="hint"></p>
+
+      <div class="table-wrap">
+        <table id="summaryTable">
+          <thead>
+            <tr>
+              <th id="thTrace">Trace</th>
+              <th id="thFreq">Freq</th>
+              <th>Z (Ω)</th>
+              <th>|Γ| (dB)</th>
+              <th id="thVswr">VSWR</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== TAB 2: MULTILINGUAL USER GUIDE ==================== -->
+<div id="tabGuide" class="tab-content">
+  <div id="guideContent" class="card guide-container"></div>
+</div>
+
+<div class="footer">
+  <strong>FIDES Inc</strong> &middot; Paris, France &nbsp;|&nbsp;
+  <a href="mailto:info@standbyzero.org">info@standbyzero.org</a> &nbsp;|&nbsp;
+  <a href="https://www.standbyzero.com" target="_blank" rel="noopener">www.standbyzero.com</a>
+</div>
+
+<script>
+const SVG_W = 640, SVG_H = 675;
+const CX = 320, CY = 348, R = 248;
+const COLORS = ['#1d4ed8', '#dc2626', '#059669', '#7c3aed', '#d97706', '#0891b2'];
+let parsedTraces = [];
+let currentLang = 'ko';
+
+const I18N = {
+  ko: {
+    pageTitle: 'FIDES Inc | LTspice 스미스차트 뷰어',
+    hdrSub: 'LTspice Export (.txt) 자동 파싱 (Cartesian & Polar 지원)',
+    btnExportSvg: 'SVG 이미지 저장',
+    tabViewer: '스미스차트 뷰어',
+    tabGuide: '사용법 및 LTspice 가이드',
+    lblTitle: '제목:',
+    lblVswr2: 'VSWR 2:1',
+    lblVswr15: 'VSWR 1.5:1',
+    lblYGrid: 'Y 격자',
+    lblType: '타입:',
+    optAuto: '자동 (S/Z)',
+    optS: 'S-파라미터 (Γ)',
+    optZ: '임피던스 (Z→Γ)',
+    btnPlot: '스미스차트 그리기',
+    btnSample: '샘플 데이터',
+    btnClear: '지우기',
+    placeholder: 'LTspice에서 Export한 텍스트(Freq.\tS11(v_rf) ...)를 여기에 붙여넣거나 .txt 파일을 드래그하세요.',
+    hint: '※ 자세한 LTspice 설정 및 Export 방법은 상단 <strong>[사용법 및 LTspice 가이드]</strong> 탭을 참고하세요.',
+    readoutDefault: '차트 위의 데이터 포인트에 마우스를 올리면 주파수, 임피던스(R±jX), 등가 L/C, VSWR이 표시됩니다.',
+    pureR: '순저항',
+    freqLbl: '주파수',
+    vswrLbl: 'VSWR',
+    thTrace: 'Trace',
+    thFreq: '주파수',
+    thVswr: 'VSWR',
+    guideHtml: `
+      <h2 style="margin-top:4px;">1. 빠른 시작 (3단계 요약)</h2>
+      <div class="step-grid">
+        <div class="step-card">
+          <span class="step-num">STEP 1</span>
+          <h3>LTspice 회로 설정 및 실행</h3>
+          <p style="margin:0; font-size:13px;">입력 전압원 <code>V_RF</code>의 <strong>Series Resistance = 50 Ω</strong>을 설정하고, 회로도에 <code>.net I(R_load) V_RF</code> 명령어를 추가한 뒤 AC 시뮬레이션(<code>Run</code>)을 실행합니다.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">STEP 2</span>
+          <h3>데이터 내보내기 (Export)</h3>
+          <p style="margin:0; font-size:13px;">파형 창에 <code>S11(v_rf)</code>, <code>S22(v_rf)</code>를 추가한 뒤 <strong>File → Export data as text</strong>에서 포맷을 <code>Cartesian: re, im</code>으로 저장합니다.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">STEP 3</span>
+          <h3>스미스차트 확인 및 저장</h3>
+          <p style="margin:0; font-size:13px;">저장한 <code>.txt</code> 파일을 뷰어 창에 드래그하거나 텍스트를 붙여넣고 <strong>[스미스차트 그리기]</strong>를 누르면 즉시 그래프와 표가 생성됩니다.</p>
+        </div>
+      </div>
+
+      <h2>2. LTspice 필수 사전 설정 (가장 많이 실수하는 부분)</h2>
+      <div class="callout-warn">
+        <strong>중요 — 50 Ω 기준 임피던스 설정법:</strong><br>
+        LTspice의 <code>.net</code> 명령은 <strong>입력 전압원의 내부 직렬 저항(<code>Rser</code>)</strong>을 포트 기준 임피던스(Z0)로 사용합니다. 만약 회로도에 별도 <code>R_src (50 Ω)</code> 저항을 달고 전압원 <code>V_RF</code>의 <code>Rser</code>를 비워두면(0 Ω), LTspice는 기본값 <strong>1 Ω</strong> 기준으로 S-파라미터를 계산하고 <code>R_src</code>까지 DUT에 포함시켜 스미스차트가 완전히 틀어집니다.
+      </div>
+      <ol>
+        <li>기존 입력단 외부 직렬저항 <code>R_src</code>는 <strong>삭제 후 와이어로 직결</strong>하거나 저항값을 <strong><code>0</code></strong>으로 바꿉니다.</li>
+        <li><code>V_RF</code> 심볼 위에서 <strong>마우스 우클릭</strong> → <code>Series Resistance[Ω]</code> 칸에 <strong><code>50</code></strong> 을 입력합니다. (75 Ω 시스템이면 <code>75</code> 입력)</li>
+        <li>출력 부하 저항 <code>R_load</code>는 <strong><code>50</code></strong> (또는 <code>75</code>)으로 유지합니다.</li>
+        <li>SPICE Directive(<code>S</code> 키)로 아래 네트워크 분석 명령어와 AC 해석 명령어를 추가합니다.
+          <pre class="sample-code">.net I(R_load) V_RF
+.ac dec 50 1Meg 30Meg</pre>
+        </li>
+      </ol>
+
+      <h2>3. LTspice에서 텍스트 파일로 내보내기 (Export)</h2>
+      <ol>
+        <li><code>Run</code> 실행 후 파형 창에서 마우스 우클릭 → <strong>Add Trace</strong> (단축키 <code>Ctrl+A</code>)를 엽니다.</li>
+        <li>목록에서 <strong><code>S11(v_rf)</code></strong> (입력 반사계수), <strong><code>S22(v_rf)</code></strong> (출력 반사계수)를 선택해 띄웁니다. <em>(<code>Zin(v_rf)</code>, <code>Zout(v_rf)</code>를 선택해도 본 뷰어가 자동 변환합니다.)</em></li>
+        <li>파형 창이 선택된 상태에서 상단 메뉴 <strong>File → Export data as text</strong>를 클릭합니다.</li>
+        <li>내보낼 Trace를 선택합니다. (<code>Ctrl + 클릭</code>으로 <code>S11</code>과 <code>S22</code> 동시 선택 가능)</li>
+        <li><strong>Format</strong>에서 <strong><code>Cartesian: (re, im)</code></strong> 을 선택해 <code>.txt</code>로 저장합니다. <em>(<code>Polar: (dB, deg)</code>도 자동 인식)</em></li>
+      </ol>
+
+      <h2>4. 뷰어 조작 및 스미스차트 판독법</h2>
+      <table class="guide-table">
+        <tr><th style="width:24%;">기능 / 표시</th><th style="width:76%;">설명</th></tr>
+        <tr><td><strong>텍스트 붙여넣기 / 드래그</strong></td><td>저장된 <code>.txt</code> 파일을 텍스트 박스로 끌어다 놓거나, 전체 복사 후 붙여넣고 <strong>[스미스차트 그리기]</strong>를 누릅니다.</td></tr>
+        <tr><td><strong>제목 / Z0 (Ω)</strong></td><td>차트 상단에 프로젝트 제목을 입력할 수 있으며, <code>Z0</code>(기본 50 Ω) 변경 시 임피던스와 <code>Z→Γ</code> 변환이 즉시 재계산됩니다.</td></tr>
+        <tr><td><strong>VSWR 2:1 / 1.5:1 원</strong></td><td>주황색 점선(VSWR 2.0:1, RL=9.5 dB)과 초록색 점선(VSWR 1.5:1, RL=14.0 dB) 기준 원을 표시합니다.</td></tr>
+        <tr><td><strong>Y 격자 (어드미턴스)</strong></td><td>노란색 등컨덕턴스(G)·등서셉턴스(B) 원을 겹쳐 표시합니다. 션트 매칭 소자 계산 시 유용합니다.</td></tr>
+        <tr><td><strong>차트 마커 (○ / ■)</strong></td><td><strong>원(○)</strong>은 시작 주파수, <strong>사각형(■)</strong>은 끝 주파수입니다. 위쪽 반원은 <strong>유도성(+jX)</strong>, 아래쪽 반원은 <strong>용량성(-jX)</strong>, 중심점(1.0)은 완벽한 정합입니다.</td></tr>
+        <tr><td><strong>SVG 이미지 저장</strong></td><td><code>FIDES Inc</code> 헤더·연락처가 포함된 고해상도 벡터 도면(<code>.svg</code>)으로 저장해 Word/PPT 보고서에 바로 삽입할 수 있습니다.</td></tr>
+      </table>
+
+      <h2>5. 지원 데이터 포맷 및 빠른 테스트</h2>
+      <pre class="sample-code">Freq.	S11(v_rf)	S22(v_rf)
+1.000000e+006	(-2.330000e-001,-3.800000e-002)	(-3.050000e-001,1.200000e-001)</pre>
+      <div class="callout-tip">
+        <strong>빠른 테스트:</strong>
+        <button class="act" style="margin-left:8px;" onclick="testPolarSample()">Polar(dB,deg) 예시 테스트</button>
+        <button class="act sec" style="margin-left:6px;" onclick="testZSample()">Zin(임피던스) 예시 테스트</button>
+      </div>
+
+      <h2>6. 자주 묻는 질문 (FAQ)</h2>
+      <ul>
+        <li><strong>Q. 궤적이 원 밖으로 나가거나 완전히 틀어져 보입니다.</strong><br>
+            A. LTspice에서 외부 <code>R_src = 50</code> 대신 <code>V_RF</code>의 <code>Series Resistance = 50</code>을 넣었는지 확인하세요. <code>Zin</code> 데이터를 넣은 경우 [타입]이 <code>자동</code> 또는 <code>임피던스 (Z→Γ)</code>인지 확인하세요.</li>
+        <li><strong>Q. S11과 S22를 한 번에 비교하고 싶습니다.</strong><br>
+            A. LTspice의 <code>Export data as text</code> 목록에서 <code>Ctrl + 클릭</code>으로 두 Trace를 동시에 선택해 저장하세요.</li>
+      </ul>
+    `
+  },
+
+  en: {
+    pageTitle: 'FIDES Inc | LTspice Smith Chart Viewer',
+    hdrSub: 'LTspice Export (.txt) Auto-Parser (Cartesian & Polar Supported)',
+    btnExportSvg: 'Save SVG',
+    tabViewer: 'Smith Chart Viewer',
+    tabGuide: 'User Guide & LTspice Manual',
+    lblTitle: 'Title:',
+    lblVswr2: 'VSWR 2:1',
+    lblVswr15: 'VSWR 1.5:1',
+    lblYGrid: 'Y Grid',
+    lblType: 'Type:',
+    optAuto: 'Auto (S/Z)',
+    optS: 'S-Parameter (Γ)',
+    optZ: 'Impedance (Z→Γ)',
+    btnPlot: 'Plot Smith Chart',
+    btnSample: 'Sample Data',
+    btnClear: 'Clear',
+    placeholder: 'Paste LTspice exported text (Freq.\tS11(v_rf) ...) here or drag & drop a .txt file.',
+    hint: '* For full LTspice .net setup and export instructions, open the <strong>[User Guide & LTspice Manual]</strong> tab above.',
+    readoutDefault: 'Hover over any point on the chart to inspect Frequency, Z (R±jX), equivalent L/C, Γ, and VSWR.',
+    pureR: 'Pure R',
+    freqLbl: 'Freq',
+    vswrLbl: 'VSWR',
+    thTrace: 'Trace',
+    thFreq: 'Freq',
+    thVswr: 'VSWR',
+    guideHtml: `
+      <h2 style="margin-top:4px;">1. Quick Start (3 Steps)</h2>
+      <div class="step-grid">
+        <div class="step-card">
+          <span class="step-num">STEP 1</span>
+          <h3>Configure &amp; Run LTspice</h3>
+          <p style="margin:0; font-size:13px;">Set <strong>Series Resistance = 50 Ω</strong> on your input source <code>V_RF</code>, add <code>.net I(R_load) V_RF</code> to the schematic, and run the AC simulation.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">STEP 2</span>
+          <h3>Export Waveform Data</h3>
+          <p style="margin:0; font-size:13px;">Plot <code>S11(v_rf)</code> and <code>S22(v_rf)</code>, then go to <strong>File → Export data as text</strong> and save in <code>Cartesian: re, im</code> format.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">STEP 3</span>
+          <h3>Plot &amp; Export SVG</h3>
+          <p style="margin:0; font-size:13px;">Drag &amp; drop the <code>.txt</code> file into the text box (or paste it) and click <strong>[Plot Smith Chart]</strong>. Export clean vector SVG anytime.</p>
+        </div>
+      </div>
+
+      <h2>2. Critical LTspice Setup (Avoiding the 1 Ω Port Trap)</h2>
+      <div class="callout-warn">
+        <strong>Important — How LTspice Sets Reference Impedance Z0:</strong><br>
+        The <code>.net</code> directive uses the <strong>internal series resistance (<code>Rser</code>) of the voltage source</strong> as the input port reference impedance. If you place an external <code>50 Ω</code> resistor <code>R_src</code> and leave <code>V_RF</code>'s <code>Rser</code> blank (0 Ω), LTspice defaults to a <strong>1 Ω</strong> reference and includes <code>R_src</code> inside your DUT, distorting S11 completely.
+      </div>
+      <ol>
+        <li>Remove any separate input series resistor <code>R_src</code> (or set its value to <code>0</code>).</li>
+        <li><strong>Right-click</strong> on <code>V_RF</code> → enter <strong><code>50</code></strong> in <code>Series Resistance[Ω]</code> (or <code>75</code> for 75 Ω systems).</li>
+        <li>Keep your output load resistor <code>R_load</code> at <strong><code>50</code></strong> Ω.</li>
+        <li>Add these SPICE directives (<code>S</code> key):
+          <pre class="sample-code">.net I(R_load) V_RF
+.ac dec 50 1Meg 30Meg</pre>
+        </li>
+      </ol>
+
+      <h2>3. Exporting Data from LTspice</h2>
+      <ol>
+        <li>Run the simulation, right-click the plot window → <strong>Add Trace</strong> (<code>Ctrl+A</code>).</li>
+        <li>Select <strong><code>S11(v_rf)</code></strong> and/or <strong><code>S22(v_rf)</code></strong>. <em>(<code>Zin(v_rf)</code> and <code>Zout(v_rf)</code> are also automatically converted by this viewer.)</em></li>
+        <li>With the plot window focused, click <strong>File → Export data as text</strong>.</li>
+        <li>Hold <code>Ctrl</code> to select multiple traces simultaneously (e.g. both <code>S11</code> and <code>S22</code>).</li>
+        <li>Choose <strong><code>Cartesian: (re, im)</code></strong> under Format and save as <code>.txt</code>. <em>(<code>Polar: (dB, deg)</code> is also supported.)</em></li>
+      </ol>
+
+      <h2>4. Controls &amp; Reading the Smith Chart</h2>
+      <table class="guide-table">
+        <tr><th style="width:24%;">Control / Symbol</th><th style="width:76%;">Description</th></tr>
+        <tr><td><strong>Paste / Drag &amp; Drop</strong></td><td>Drop an exported <code>.txt</code> file directly onto the text box or paste its contents, then click <strong>[Plot Smith Chart]</strong>.</td></tr>
+        <tr><td><strong>Title / Z0 (Ω)</strong></td><td>Customize the chart title shown in the exported SVG. Changing <code>Z0</code> (default 50 Ω) immediately updates all $R \pm jX$ and $Z \rightarrow \Gamma$ calculations.</td></tr>
+        <tr><td><strong>VSWR 2:1 / 1.5:1 Circles</strong></td><td>Toggles reference circles for VSWR = 2.0:1 (RL = 9.5 dB) and 1.5:1 (RL = 14.0 dB). Points inside the circle indicate better matching.</td></tr>
+        <tr><td><strong>Y Grid (Admittance)</strong></td><td>Overlays constant-conductance (G) and constant-susceptance (B) circles for shunt L/C matching analysis.</td></tr>
+        <tr><td><strong>Markers (○ / ■)</strong></td><td><strong>Circle (○)</strong> = start frequency; <strong>Square (■)</strong> = stop frequency. Upper half = <strong>Inductive (+jX)</strong>; lower half = <strong>Capacitive (-jX)</strong>; center (1.0) = exact $Z_0$ match.</td></tr>
+        <tr><td><strong>Save SVG</strong></td><td>Exports a publication-ready vector graphic (<code>FIDES_Inc_Smith_Chart.svg</code>) with the FIDES Inc header and contact footer for Word or PowerPoint reports.</td></tr>
+      </table>
+
+      <h2>5. Supported Formats &amp; Quick Tests</h2>
+      <pre class="sample-code">Freq.	S11(v_rf)	S22(v_rf)
+1.000000e+006	(-2.330000e-001,-3.800000e-002)	(-3.050000e-001,1.200000e-001)</pre>
+      <div class="callout-tip">
+        <strong>Quick Test:</strong>
+        <button class="act" style="margin-left:8px;" onclick="testPolarSample()">Test Polar (dB, deg) Sample</button>
+        <button class="act sec" style="margin-left:6px;" onclick="testZSample()">Test Zin/Zout Impedance Sample</button>
+      </div>
+
+      <h2>6. Troubleshooting (FAQ)</h2>
+      <ul>
+        <li><strong>Q. Points appear outside the outer circle or look completely wrong.</strong><br>
+            A. Verify <code>V_RF</code> has <code>Series Resistance = 50</code> and no external <code>R_src</code> is in series. If importing <code>Zin</code> data, ensure [Type] is set to <code>Auto</code> or <code>Impedance (Z→Γ)</code>. Note that $|\Gamma| &gt; 1$ (outside the circle) indicates negative real resistance (potential instability/oscillation).</li>
+        <li><strong>Q. Only one trace appears even though I plotted two in LTspice.</strong><br>
+            A. In LTspice's Export dialog, hold <code>Ctrl</code> and highlight both <code>S11(v_rf)</code> and <code>S22(v_rf)</code> before clicking OK.</li>
+      </ul>
+    `
+  },
+
+  fr: {
+    pageTitle: 'FIDES Inc | Visualiseur Abaque de Smith LTspice',
+    hdrSub: 'Analyseur automatique LTspice Export (.txt) (Cartésien & Polaire)',
+    btnExportSvg: 'Exporter SVG',
+    tabViewer: 'Abaque de Smith',
+    tabGuide: "Guide d'utilisation & LTspice",
+    lblTitle: 'Titre :',
+    lblVswr2: 'ROS 2:1',
+    lblVswr15: 'ROS 1.5:1',
+    lblYGrid: 'Grille Y',
+    lblType: 'Type :',
+    optAuto: 'Auto (S/Z)',
+    optS: 'Paramètres S (Γ)',
+    optZ: 'Impédance (Z→Γ)',
+    btnPlot: "Tracer l'abaque",
+    btnSample: 'Exemple',
+    btnClear: 'Effacer',
+    placeholder: 'Collez ici le texte exporté depuis LTspice (Freq.\tS11(v_rf) ...) ou glissez-déposez un fichier .txt.',
+    hint: '* Pour la configuration LTspice (.net) et l\'exportation, consultez l\'onglet <strong>[Guide d\'utilisation &amp; LTspice]</strong> ci-dessus.',
+    readoutDefault: 'Survolez un point de la courbe pour afficher la fréquence, Z (R±jX), L/C équivalent, Γ et le ROS (VSWR).',
+    pureR: 'Résistif pur',
+    freqLbl: 'Fréq',
+    vswrLbl: 'ROS',
+    thTrace: 'Trace',
+    thFreq: 'Fréq',
+    thVswr: 'ROS',
+    guideHtml: `
+      <h2 style="margin-top:4px;">1. Démarrage rapide (3 étapes)</h2>
+      <div class="step-grid">
+        <div class="step-card">
+          <span class="step-num">ÉTAPE 1</span>
+          <h3>Configurer &amp; Simuler dans LTspice</h3>
+          <p style="margin:0; font-size:13px;">Définissez <strong>Series Resistance = 50 Ω</strong> sur la source <code>V_RF</code>, ajoutez la directive <code>.net I(R_load) V_RF</code>, puis lancez la simulation AC.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">ÉTAPE 2</span>
+          <h3>Exporter les données</h3>
+          <p style="margin:0; font-size:13px;">Affichez <code>S11(v_rf)</code> et <code>S22(v_rf)</code>, puis cliquez sur <strong>File → Export data as text</strong> au format <code>Cartesian: re, im</code>.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">ÉTAPE 3</span>
+          <h3>Visualiser &amp; Exporter en SVG</h3>
+          <p style="margin:0; font-size:13px;">Glissez-déposez le fichier <code>.txt</code> dans la zone de texte (ou collez-le) et cliquez sur <strong>[Tracer l'abaque]</strong>.</p>
+        </div>
+      </div>
+
+      <h2>2. Réglage indispensable dans LTspice (Impédance de référence 50 Ω)</h2>
+      <div class="callout-warn">
+        <strong>Attention — Piège de l'impédance 1 Ω par défaut :</strong><br>
+        La commande <code>.net</code> utilise la <strong>résistance série interne (<code>Rser</code>) de la source de tension</strong> comme impédance de référence (Z0). Si vous laissez une résistance externe <code>R_src = 50 Ω</code> tout en gardant <code>Rser = 0</code> sur <code>V_RF</code>, LTspice utilisera <strong>1 Ω</strong> par défaut et inclura <code>R_src</code> dans votre circuit, faussant totalement S11.
+      </div>
+      <ol>
+        <li>Supprimez la résistance série externe <code>R_src</code> (ou mettez sa valeur à <code>0</code>).</li>
+        <li><strong>Clic droit</strong> sur <code>V_RF</code> → saisissez <strong><code>50</code></strong> dans le champ <code>Series Resistance[Ω]</code> (ou <code>75</code> pour un système 75 Ω).</li>
+        <li>Conservez la charge de sortie <code>R_load = 50</code> Ω.</li>
+        <li>Ajoutez ces directives SPICE (touche <code>S</code>) :
+          <pre class="sample-code">.net I(R_load) V_RF
+.ac dec 50 1Meg 30Meg</pre>
+        </li>
+      </ol>
+
+      <h2>3. Exportation depuis LTspice</h2>
+      <ol>
+        <li>Après la simulation, clic droit sur le graphique → <strong>Add Trace</strong> (<code>Ctrl+A</code>).</li>
+        <li>Ajoutez <strong><code>S11(v_rf)</code></strong> et/ou <strong><code>S22(v_rf)</code></strong>. <em>(<code>Zin(v_rf)</code> et <code>Zout(v_rf)</code> sont également convertis automatiquement.)</em></li>
+        <li>Dans le menu supérieur, cliquez sur <strong>File → Export data as text</strong>.</li>
+        <li>Maintenez <code>Ctrl</code> pour sélectionner plusieurs traces simultanément (ex. <code>S11</code> et <code>S22</code>).</li>
+        <li>Sélectionnez le format <strong><code>Cartesian: (re, im)</code></strong> et enregistrez en <code>.txt</code>. <em>(Le format <code>Polar: (dB, deg)</code> est aussi reconnu.)</em></li>
+      </ol>
+
+      <h2>4. Utilisation &amp; Lecture de l'abaque de Smith</h2>
+      <table class="guide-table">
+        <tr><th style="width:24%;">Fonction / Symbole</th><th style="width:76%;">Description</th></tr>
+        <tr><td><strong>Coller / Glisser-déposer</strong></td><td>Déposez un fichier <code>.txt</code> directement dans la zone de texte ou collez son contenu, puis cliquez sur <strong>[Tracer l'abaque]</strong>.</td></tr>
+        <tr><td><strong>Titre / Z0 (Ω)</strong></td><td>Personnalisez le titre figurant sur le SVG exporté. Modifier <code>Z0</code> (50 Ω par défaut) recalcule immédiatement $R \pm jX$ et $Z \rightarrow \Gamma$.</td></tr>
+        <tr><td><strong>Cercles ROS 2:1 / 1.5:1</strong></td><td>Affiche les cercles de référence ROS = 2.0:1 (RL = 9,5 dB) et 1.5:1 (RL = 14,0 dB).</td></tr>
+        <tr><td><strong>Grille Y (Admittance)</strong></td><td>Superpose les cercles de conductance (G) et susceptance (B) constantes pour le calcul d'adaptation parallèle.</td></tr>
+        <tr><td><strong>Marqueurs (○ / ■)</strong></td><td><strong>Cercle (○)</strong> = fréquence de départ ; <strong>Carré (■)</strong> = fréquence de fin. Demi-plan supérieur = <strong>Inductif (+jX)</strong> ; inférieur = <strong>Capacitif (-jX)</strong> ; centre (1.0) = adaptation parfaite à $Z_0$.</td></tr>
+        <tr><td><strong>Exporter SVG</strong></td><td>Génère une image vectorielle haute précision (<code>FIDES_Inc_Smith_Chart.svg</code>) avec l'en-tête FIDES Inc, prête pour vos rapports Word/PowerPoint.</td></tr>
+      </table>
+
+      <h2>5. Formats supportés &amp; Tests rapides</h2>
+      <pre class="sample-code">Freq.	S11(v_rf)	S22(v_rf)
+1.000000e+006	(-2.330000e-001,-3.800000e-002)	(-3.050000e-001,1.200000e-001)</pre>
+      <div class="callout-tip">
+        <strong>Tests rapides :</strong>
+        <button class="act" style="margin-left:8px;" onclick="testPolarSample()">Tester un exemple Polaire (dB, deg)</button>
+        <button class="act sec" style="margin-left:6px;" onclick="testZSample()">Tester un exemple d'impédance Zin/Zout</button>
+      </div>
+
+      <h2>6. Foire aux questions (FAQ)</h2>
+      <ul>
+        <li><strong>Q. La courbe sort du cercle unitaire ou semble erronée.</strong><br>
+            A. Vérifiez que <code>V_RF</code> a bien <code>Series Resistance = 50</code> sans résistance <code>R_src</code> externe. Si vous importez des données <code>Zin</code>, vérifiez que [Type] est sur <code>Auto</code> ou <code>Impédance (Z→Γ)</code>. Une courbe hors du cercle ($|\Gamma| &gt; 1$) indique une résistance négative (risque d'oscillation).</li>
+        <li><strong>Q. Une seule trace s'affiche alors que j'en avais deux dans LTspice.</strong><br>
+            A. Dans la fenêtre d'exportation LTspice, maintenez <code>Ctrl</code> pour sélectionner les deux traces (<code>S11</code> et <code>S22</code>) avant de valider.</li>
+      </ul>
+    `
+  },
+
+  ja: {
+    pageTitle: 'FIDES Inc | LTspice スミスチャートビューア',
+    hdrSub: 'LTspice Export (.txt) 自動パーサー (Cartesian・Polar対応)',
+    btnExportSvg: 'SVG保存',
+    tabViewer: 'スミスチャート',
+    tabGuide: '使い方・LTspiceガイド',
+    lblTitle: 'タイトル:',
+    lblVswr2: 'VSWR 2:1',
+    lblVswr15: 'VSWR 1.5:1',
+    lblYGrid: 'Yグリッド',
+    lblType: 'タイプ:',
+    optAuto: '自動 (S/Z)',
+    optS: 'Sパラメータ (Γ)',
+    optZ: 'インピーダンス (Z→Γ)',
+    btnPlot: 'チャート描画',
+    btnSample: 'サンプル',
+    btnClear: 'クリア',
+    placeholder: 'LTspiceからExportしたテキスト(Freq.\tS11(v_rf) ...)をここに貼り付けるか、.txtファイルをドラッグ＆ドロップしてください。',
+    hint: '※ LTspiceでの.net設定およびExport手順は、上部の <strong>[使い方・LTspiceガイド]</strong> タブをご覧ください。',
+    readoutDefault: 'チャート上のデータ点にカーソルを合わせると、周波数・インピーダンス(R±jX)・等価L/C・VSWRが表示されます。',
+    pureR: '純抵抗',
+    freqLbl: '周波数',
+    vswrLbl: 'VSWR',
+    thTrace: 'Trace',
+    thFreq: '周波数',
+    thVswr: 'VSWR',
+    guideHtml: `
+      <h2 style="margin-top:4px;">1. クイックスタート (3ステップ)</h2>
+      <div class="step-grid">
+        <div class="step-card">
+          <span class="step-num">STEP 1</span>
+          <h3>LTspice回路設定と実行</h3>
+          <p style="margin:0; font-size:13px;">入力電源 <code>V_RF</code> に <strong>Series Resistance = 50 Ω</strong> を設定し、回路図に <code>.net I(R_load) V_RF</code> を追加してAC解析(<code>Run</code>)を実行します。</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">STEP 2</span>
+          <h3>データのエクスポート</h3>
+          <p style="margin:0; font-size:13px;">波形ウィンドウに <code>S11(v_rf)</code>・<code>S22(v_rf)</code> を表示し、<strong>File → Export data as text</strong> から <code>Cartesian: re, im</code> 形式で保存します。</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">STEP 3</span>
+          <h3>チャート確認とSVG保存</h3>
+          <p style="margin:0; font-size:13px;">保存した <code>.txt</code> を入力欄へドラッグ＆ドロップ（または貼り付け）し、<strong>[チャート描画]</strong> をクリックします。</p>
+        </div>
+      </div>
+
+      <h2>2. LTspiceの重要な事前設定（1 Ω基準になる注意点）</h2>
+      <div class="callout-warn">
+        <strong>重要 — 50 Ωポート基準インピーダンスの設定方法:</strong><br>
+        LTspiceの <code>.net</code> コマンドは、<strong>入力電圧源の内部直列抵抗(<code>Rser</code>)</strong> を基準インピーダンス(Z0)として使用します。外部に別抵抗 <code>R_src (50 Ω)</code> を置き、<code>V_RF</code> の <code>Rser</code> を空欄(0 Ω)のままにすると、LTspiceはデフォルトの <strong>1 Ω</strong> 基準で計算し、<code>R_src</code> までDUTに含めてしまいます。
+      </div>
+      <ol>
+        <li>入力側の外部直列抵抗 <code>R_src</code> は<strong>削除して直結</strong>するか、値を <strong><code>0</code></strong> に変更してください。</li>
+        <li><code>V_RF</code> シンボルを<strong>右クリック</strong> → <code>Series Resistance[Ω]</code> 欄に <strong><code>50</code></strong> を入力します。(75 Ω系の場合は <code>75</code>)</li>
+        <li>出力負荷抵抗 <code>R_load</code> は <strong><code>50</code></strong> Ωのままにします。</li>
+        <li>SPICE Directive(<code>S</code> キー)で以下を追加します：
+          <pre class="sample-code">.net I(R_load) V_RF
+.ac dec 50 1Meg 30Meg</pre>
+        </li>
+      </ol>
+
+      <h2>3. LTspiceからのテキスト出力 (Export) 手順</h2>
+      <ol>
+        <li><code>Run</code> 実行後、波形ウィンドウで右クリック → <strong>Add Trace</strong> (<code>Ctrl+A</code>) を開きます。</li>
+        <li><strong><code>S11(v_rf)</code></strong> および <strong><code>S22(v_rf)</code></strong> を追加します。<em>(<code>Zin(v_rf)</code>、<code>Zout(v_rf)</code> も本ツールで自動変換可能です。)</em></li>
+        <li>波形ウィンドウを選択した状態で上部メニュー <strong>File → Export data as text</strong> をクリックします。</li>
+        <li>出力するトレースを選択します。(<code>Ctrl + クリック</code>で <code>S11</code> と <code>S22</code> を同時に選択可能)</li>
+        <li><strong>Format</strong> で <strong><code>Cartesian: (re, im)</code></strong> を選んで <code>.txt</code> として保存します。<em>(<code>Polar: (dB, deg)</code> 形式も自動認識します。)</em></li>
+      </ol>
+
+      <h2>4. ビューアの操作方法と読み方</h2>
+      <table class="guide-table">
+        <tr><th style="width:24%;">機能 / 記号</th><th style="width:76%;">説明</th></tr>
+        <tr><td><strong>貼り付け / ドラッグ</strong></td><td><code>.txt</code> ファイルをテキスト欄へ直接ドロップするか、内容をコピー＆ペーストして <strong>[チャート描画]</strong> を押します。</td></tr>
+        <tr><td><strong>タイトル / Z0 (Ω)</strong></td><td>SVG保存時に表示されるタイトルを編集できます。<code>Z0</code>(標準50 Ω)を変更すると $R \pm jX$ と $Z \rightarrow \Gamma$ 変換が即座に再計算されます。</td></tr>
+        <tr><td><strong>VSWR 2:1 / 1.5:1 円</strong></td><td>橙色破線(VSWR 2.0:1, RL=9.5 dB)と緑色破線(VSWR 1.5:1, RL=14.0 dB)の基準円を表示します。</td></tr>
+        <tr><td><strong>Yグリッド (アドミタンス)</strong></td><td>黄色で等コンダクタンス(G)・等サセプタンス(B)円を重ねて表示します。並列整合素子の計算に便利です。</td></tr>
+        <tr><td><strong>マーカー (○ / ■)</strong></td><td><strong>丸(○)</strong>は開始周波数、<strong>四角(■)</strong>は終了周波数です。上半円が<strong>誘導性(+jX)</strong>、下半円が<strong>容量性(-jX)</strong>、中心(1.0)が完全整合です。</td></tr>
+        <tr><td><strong>SVG保存</strong></td><td><code>FIDES Inc</code> ロゴと連絡先入りのベクター画像(<code>FIDES_Inc_Smith_Chart.svg</code>)を保存します。WordやPowerPointに劣化なしで貼り付けられます。</td></tr>
+      </table>
+
+      <h2>5. 対応フォーマットと動作テスト</h2>
+      <pre class="sample-code">Freq.	S11(v_rf)	S22(v_rf)
+1.000000e+006	(-2.330000e-001,-3.800000e-002)	(-3.050000e-001,1.200000e-001)</pre>
+      <div class="callout-tip">
+        <strong>動作テスト:</strong>
+        <button class="act" style="margin-left:8px;" onclick="testPolarSample()">Polar (dB, deg) サンプルを試す</button>
+        <button class="act sec" style="margin-left:6px;" onclick="testZSample()">Zin/Zout インピーダンスを試す</button>
+      </div>
+
+      <h2>6. よくある質問 (FAQ)</h2>
+      <ul>
+        <li><strong>Q. 軌跡が円の外に出たり、値が大きくずれたりします。</strong><br>
+            A. LTspiceで外部 <code>R_src</code> を外し、<code>V_RF</code> の <code>Series Resistance = 50</code> が設定されているか確認してください。<code>Zin</code> データを読み込む場合は [タイプ] が <code>自動</code> または <code>インピーダンス (Z→Γ)</code> になっているか確認してください。</li>
+        <li><strong>Q. S11とS22を同時に表示したいのですが1本しか出ません。</strong><br>
+            A. LTspiceの Export 画面で <code>Ctrl</code> キーを押しながら両方のトレースを選択して保存してください。</li>
+      </ul>
+    `
+  }
+};
+
+const SAMPLE_DATA = `Freq.\tS11(v_rf)\tS22(v_rf)
+1.00000000000000e+006\t(-2.330000e-001,-3.800000e-002)\t(-3.050000e-001,1.200000e-001)
+3.50000000000000e+006\t(-2.550000e-001,-8.900000e-002)\t(-2.900000e-001,1.500000e-001)
+7.00000000000000e+006\t(-2.830000e-001,-1.420000e-001)\t(-2.730000e-001,1.820000e-001)
+1.00000000000000e+007\t(-3.280000e-001,-1.900000e-001)\t(-2.450000e-001,2.300000e-001)
+1.40000000000000e+007\t(-3.780000e-001,-2.350000e-001)\t(-2.070000e-001,2.840000e-001)
+1.80000000000000e+007\t(-4.220000e-001,-2.650000e-001)\t(-1.700000e-001,3.260000e-001)
+2.10000000000000e+007\t(-4.590000e-001,-2.870000e-001)\t(-1.350000e-001,3.620000e-001)
+2.50000000000000e+007\t(-5.050000e-001,-3.020000e-001)\t(-9.200000e-002,3.980000e-001)
+3.00000000000000e+007\t(-5.500000e-001,-3.130000e-001)\t(-4.500000e-002,4.360000e-001)`;
+
+function setLang(lang) {
+  if (!I18N[lang]) return;
+  currentLang = lang;
+  try { localStorage.setItem('fides_smith_lang', lang); } catch (e) {}
+  document.documentElement.lang = lang;
+
+  const t = I18N[lang];
+  document.title = t.pageTitle;
+  document.getElementById('hdrSub').textContent = t.hdrSub;
+  document.getElementById('btnExportSvg').textContent = t.btnExportSvg;
+  document.getElementById('btnTabViewer').textContent = t.tabViewer;
+  document.getElementById('btnTabGuide').textContent = t.tabGuide;
+  document.getElementById('lblTitle').textContent = t.lblTitle;
+  document.getElementById('lblVswr2').textContent = t.lblVswr2;
+  document.getElementById('lblVswr15').textContent = t.lblVswr15;
+  document.getElementById('lblYGrid').textContent = t.lblYGrid;
+  document.getElementById('lblType').textContent = t.lblType;
+  document.getElementById('optAuto').textContent = t.optAuto;
+  document.getElementById('optS').textContent = t.optS;
+  document.getElementById('optZ').textContent = t.optZ;
+  document.getElementById('btnPlot').textContent = t.btnPlot;
+  document.getElementById('btnSample').textContent = t.btnSample;
+  document.getElementById('btnClear').textContent = t.btnClear;
+  document.getElementById('rawInput').placeholder = t.placeholder;
+  document.getElementById('hintText').innerHTML = t.hint;
+  document.getElementById('readout').textContent = t.readoutDefault;
+  document.getElementById('thTrace').textContent = t.thTrace;
+  document.getElementById('thFreq').textContent = t.thFreq;
+  document.getElementById('thVswr').textContent = t.thVswr;
+  document.getElementById('guideContent').innerHTML = t.guideHtml;
+
+  ['ko', 'en', 'fr', 'ja'].forEach(code => {
+    const id = 'lang' + code.charAt(0).toUpperCase() + code.slice(1);
+    document.getElementById(id).classList.toggle('active', code === lang);
+  });
+}
+
+function switchTab(name) {
+  document.getElementById('tabViewer').classList.toggle('active', name === 'viewer');
+  document.getElementById('tabGuide').classList.toggle('active', name === 'guide');
+  document.getElementById('btnTabViewer').classList.toggle('active', name === 'viewer');
+  document.getElementById('btnTabGuide').classList.toggle('active', name === 'guide');
+}
+
+function testPolarSample() {
+  document.getElementById('dataType').value = 'auto';
+  document.getElementById('rawInput').value = `Freq.\tS11(v_rf)
+1.000000e+006\t(-1.254000e+001dB,-1.707000e+002°)
+7.000000e+006\t(-1.009000e+001dB,-1.533000e+002°)
+1.400000e+007\t(-7.030000e+000dB,-1.481000e+002°)
+2.100000e+007\t(-5.320000e+000dB,-1.480000e+002°)
+3.000000e+007\t(-4.000000e+000dB,-1.503000e+002°)`;
+  plotData();
+  switchTab('viewer');
+}
+
+function testZSample() {
+  document.getElementById('dataType').value = 'auto';
+  document.getElementById('rawInput').value = `Freq.\tZin(v_rf)\tZout(v_rf)
+1.000000e+006\t(3.104000e+001,-2.650000e+000)\t(2.590000e+001,6.800000e+000)
+7.000000e+006\t(2.721000e+001,-8.600000e+000)\t(2.720000e+001,1.100000e+001)
+1.400000e+007\t(2.054000e+001,-1.220000e+001)\t(2.860000e+001,1.840000e+001)
+2.100000e+007\t(1.577000e+001,-1.291000e+001)\t(3.020000e+001,2.550000e+001)
+3.000000e+007\t(1.201000e+001,-1.234000e+001)\t(3.150000e+001,3.400000e+001)`;
+  plotData();
+  switchTab('viewer');
+}
+
+function fmtFreq(f) {
+  if (f >= 1e9) return (f / 1e9).toFixed(3) + ' GHz';
+  if (f >= 1e6) return (f / 1e6).toFixed(3) + ' MHz';
+  if (f >= 1e3) return (f / 1e3).toFixed(2) + ' kHz';
+  return f.toFixed(1) + ' Hz';
+}
+
+function fmtReactanceLC(f, x) {
+  if (Math.abs(x) < 0.05 || f <= 0) return I18N[currentLang].pureR;
+  if (x > 0) {
+    const L = x / (2 * Math.PI * f);
+    if (L >= 1e-6) return 'L = ' + (L * 1e6).toFixed(2) + ' µH';
+    return 'L = ' + (L * 1e9).toFixed(1) + ' nH';
+  } else {
+    const C = 1 / (2 * Math.PI * f * Math.abs(x));
+    if (C >= 1e-9) return 'C = ' + (C * 1e9).toFixed(2) + ' nF';
+    return 'C = ' + (C * 1e12).toFixed(1) + ' pF';
+  }
+}
+
+function parseLTspiceText(text, z0, mode) {
+  const lines = text.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
+  if (lines.length < 2) return [];
+
+  let headerIdx = lines.findIndex(l => /^freq/i.test(l));
+  let headers = [];
+  let startIdx = 0;
+
+  if (headerIdx >= 0) {
+    headers = lines[headerIdx].split(/\t+|\s{2,}/).slice(1);
+    startIdx = headerIdx + 1;
+  }
+
+  const traces = [];
+
+  for (let i = startIdx; i < lines.length; i++) {
+    const line = lines[i];
+    const m = line.match(/^([+-]?\d*\.?\d+(?:[eE][+-]?\d+)?)\s+(.+)$/);
+    if (!m) continue;
+    const freq = parseFloat(m[1]);
+    const tuples = m[2].match(/\([^)]+\)/g);
+    if (!tuples || isNaN(freq)) continue;
+
+    tuples.forEach((tup, idx) => {
+      if (!traces[idx]) {
+        const name = headers[idx] || ('Trace ' + (idx + 1));
+        const isZ = mode === 'z' || (mode === 'auto' && /^z/i.test(name.trim()));
+        traces[idx] = { name, isZ, points: [] };
+      }
+      const inner = tup.slice(1, -1).split(',');
+      if (inner.length < 2) return;
+      const aStr = inner[0].trim();
+      const bStr = inner[1].trim();
+
+      let re = 0, im = 0;
+      if (/db/i.test(aStr)) {
+        const db = parseFloat(aStr);
+        const deg = parseFloat(bStr.replace(/[^0-9eE.+\-]/g, ''));
+        const mag = Math.pow(10, db / 20);
+        const rad = deg * Math.PI / 180;
+        re = mag * Math.cos(rad);
+        im = mag * Math.sin(rad);
+      } else {
+        re = parseFloat(aStr);
+        im = parseFloat(bStr);
+      }
+      if (isNaN(re) || isNaN(im)) return;
+
+      let gr = re, gi = im;
+      if (traces[idx].isZ) {
+        const dr = re + z0, di = im;
+        const nr = re - z0, ni = im;
+        const den = dr * dr + di * di;
+        if (den > 1e-12) {
+          gr = (nr * dr + ni * di) / den;
+          gi = (ni * dr - nr * di) / den;
+        }
+      }
+      traces[idx].points.push({ freq, gr, gi });
+    });
+  }
+  return traces.filter(t => t && t.points.length > 0);
+}
+
+function gammaToZ(gr, gi, z0) {
+  const den = (1 - gr) * (1 - gr) + gi * gi;
+  if (den < 1e-12) return { r: Infinity, x: 0 };
+  const r = z0 * (1 - gr * gr - gi * gi) / den;
+  const x = z0 * (2 * gi) / den;
+  return { r, x };
+}
+
+function svgEl(tag, attrs) {
+  const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  return el;
+}
+
+function drawSmithGrid(svg, z0) {
+  svg.innerHTML = '';
+  const defs = svgEl('defs', {});
+  const clip = svgEl('clipPath', { id: 'scClip' });
+  clip.appendChild(svgEl('circle', { cx: CX, cy: CY, r: R }));
+  defs.appendChild(clip);
+  svg.appendChild(defs);
+
+  svg.appendChild(svgEl('rect', { x: 0, y: 0, width: SVG_W, height: SVG_H, fill: '#ffffff' }));
+
+  svg.appendChild(svgEl('rect', { x: 18, y: 14, width: 92, height: 26, rx: 4, fill: '#1b365d' }));
+  const brandTxt = svgEl('text', {
+    x: 64, y: 32, fill: '#ffffff', 'font-size': 13, 'font-weight': 'bold',
+    'text-anchor': 'middle', 'letter-spacing': 0.8, 'font-family': 'Segoe UI, Arial, sans-serif'
+  });
+  brandTxt.textContent = 'FIDES Inc';
+  svg.appendChild(brandTxt);
+
+  const titleInput = (document.getElementById('chartTitle').value || 'Smith Chart').trim();
+  const hdrTxt = svgEl('text', {
+    x: 122, y: 32, fill: '#1b365d', 'font-size': 14, 'font-weight': 'bold',
+    'font-family': 'Segoe UI, Malgun Gothic, Meiryo, sans-serif'
+  });
+  hdrTxt.textContent = `${titleInput} (Z0 = ${z0} Ω)`;
+  svg.appendChild(hdrTxt);
+  svg.appendChild(svgEl('line', { x1: 18, y1: 48, x2: 622, y2: 48, stroke: '#cbd5e1', 'stroke-width': 1.2 }));
+
+  svg.appendChild(svgEl('circle', { cx: CX, cy: CY, r: R, fill: '#fcfdff', stroke: '#111', 'stroke-width': 2 }));
+
+  const grid = svgEl('g', { 'clip-path': 'url(#scClip)' });
+
+  if (document.getElementById('chkYGrid').checked) {
+    [0.2, 0.5, 1, 2, 5].forEach(g => {
+      grid.appendChild(svgEl('circle', {
+        cx: CX - R * (g / (1 + g)), cy: CY, r: R / (1 + g),
+        fill: 'none', stroke: '#fde68a', 'stroke-width': 1
+      }));
+    });
+    [0.2, 0.5, 1, 2, -0.2, -0.5, -1, -2].forEach(b => {
+      grid.appendChild(svgEl('circle', {
+        cx: CX - R, cy: CY + R / b, r: R / Math.abs(b),
+        fill: 'none', stroke: '#fde68a', 'stroke-width': 1
+      }));
+    });
+  }
+
+  [0.2, 0.5, 1.0, 2.0, 5.0].forEach(r => {
+    grid.appendChild(svgEl('circle', {
+      cx: CX + R * (r / (1 + r)), cy: CY, r: R / (1 + r),
+      fill: 'none', stroke: r === 1.0 ? '#64748b' : '#cbd5e1',
+      'stroke-width': r === 1.0 ? 1.5 : 1
+    }));
+  });
+
+  [0.2, 0.5, 1.0, 2.0, 5.0, -0.2, -0.5, -1.0, -2.0, -5.0].forEach(x => {
+    grid.appendChild(svgEl('circle', {
+      cx: CX + R, cy: CY - R / x, r: R / Math.abs(x),
+      fill: 'none', stroke: '#cbd5e1', 'stroke-width': 1
+    }));
+  });
+
+  grid.appendChild(svgEl('line', { x1: CX - R, y1: CY, x2: CX + R, y2: CY, stroke: '#64748b', 'stroke-width': 1.2 }));
+  svg.appendChild(grid);
+
+  svg.appendChild(svgEl('circle', { cx: CX, cy: CY, r: R, fill: 'none', stroke: '#111', 'stroke-width': 2 }));
+
+  if (document.getElementById('chkVswr2').checked) {
+    svg.appendChild(svgEl('circle', {
+      cx: CX, cy: CY, r: R / 3,
+      fill: 'none', stroke: '#d97706', 'stroke-width': 1.4, 'stroke-dasharray': '5,4'
+    }));
+  }
+  if (document.getElementById('chkVswr15').checked) {
+    svg.appendChild(svgEl('circle', {
+      cx: CX, cy: CY, r: R * 0.2,
+      fill: 'none', stroke: '#059669', 'stroke-width': 1.2, 'stroke-dasharray': '3,3'
+    }));
+  }
+
+  const addTxt = (x, y, t, color = '#475569') => {
+    const el = svgEl('text', { x, y, fill: color, 'font-size': 11, 'font-family': 'Segoe UI, sans-serif' });
+    el.textContent = t;
+    svg.appendChild(el);
+  };
+  addTxt(CX - R - 14, CY + 4, '0');
+  addTxt(CX - R * 0.67 - 8, CY + 14, '0.2');
+  addTxt(CX - R * 0.33 - 8, CY + 14, '0.5');
+  addTxt(CX + 4, CY + 14, '1.0');
+  addTxt(CX + R * 0.33 + 2, CY + 14, '2.0');
+  addTxt(CX + R + 5, CY + 4, '∞');
+  addTxt(CX - 115, CY - 212, '+j0.5');
+  addTxt(CX - 12, CY - R - 8, '+j1.0');
+  addTxt(CX + 132, CY - 196, '+j2.0');
+  addTxt(CX - 115, CY + 222, '-j0.5');
+  addTxt(CX - 12, CY + R + 16, '-j1.0');
+  addTxt(CX + 132, CY + 206, '-j2.0');
+  svg.appendChild(svgEl('circle', { cx: CX, cy: CY, r: 3, fill: '#111' }));
+
+  svg.appendChild(svgEl('line', { x1: 18, y1: 638, x2: 622, y2: 638, stroke: '#e2e8f0', 'stroke-width': 1 }));
+  const ftrLeft = svgEl('text', {
+    x: 18, y: 658, fill: '#475569', 'font-size': 11, 'font-weight': 'bold', 'text-anchor': 'start',
+    'font-family': 'Segoe UI, Arial, sans-serif'
+  });
+  ftrLeft.textContent = 'FIDES Inc, Paris, France';
+  svg.appendChild(ftrLeft);
+
+  const ftrRight = svgEl('text', {
+    x: 622, y: 658, fill: '#475569', 'font-size': 11, 'text-anchor': 'end',
+    'font-family': 'Segoe UI, Arial, sans-serif'
+  });
+  ftrRight.textContent = 'info@standbyzero.org  |  www.standbyzero.com';
+  svg.appendChild(ftrRight);
+}
+
+function plotData() {
+  const z0 = parseFloat(document.getElementById('z0Input').value) || 50;
+  const mode = document.getElementById('dataType').value;
+  const raw = document.getElementById('rawInput').value;
+  const svg = document.getElementById('smithSvg');
+
+  drawSmithGrid(svg, z0);
+  parsedTraces = parseLTspiceText(raw, z0, mode);
+
+  const legend = document.getElementById('legend');
+  const tbody = document.querySelector('#summaryTable tbody');
+  legend.innerHTML = '';
+  tbody.innerHTML = '';
+
+  const hoverDot = svgEl('circle', { id: 'hoverDot', cx: -100, cy: -100, r: 7, fill: 'none', stroke: '#111', 'stroke-width': 2.5 });
+
+  parsedTraces.forEach((tr, ti) => {
+    const col = COLORS[ti % COLORS.length];
+    const item = document.createElement('span');
+    item.className = 'legend-item';
+    item.innerHTML = `<span class="swatch" style="background:${col}"></span><span style="color:${col}">${tr.name}</span>`;
+    legend.appendChild(item);
+
+    const ptsStr = tr.points.map(p => `${(CX + R * p.gr).toFixed(2)},${(CY - R * p.gi).toFixed(2)}`).join(' ');
+    svg.appendChild(svgEl('polyline', {
+      points: ptsStr, fill: 'none', stroke: col, 'stroke-width': 2.8,
+      'stroke-linecap': 'round', 'stroke-linejoin': 'round'
+    }));
+
+    const pStart = tr.points[0];
+    const pEnd = tr.points[tr.points.length - 1];
+    svg.appendChild(svgEl('circle', { cx: CX + R * pStart.gr, cy: CY - R * pStart.gi, r: 4.5, fill: col, stroke: '#fff', 'stroke-width': 1.5 }));
+    svg.appendChild(svgEl('rect', { x: CX + R * pEnd.gr - 4.5, y: CY - R * pEnd.gi - 4.5, width: 9, height: 9, fill: col, stroke: '#fff', 'stroke-width': 1.5 }));
+
+    const lblS = svgEl('text', { x: CX + R * pStart.gr + 7, y: CY - R * pStart.gi - 5, fill: col, 'font-size': 11, 'font-weight': 'bold' });
+    lblS.textContent = fmtFreq(pStart.freq);
+    svg.appendChild(lblS);
+    const lblE = svgEl('text', { x: CX + R * pEnd.gr + 7, y: CY - R * pEnd.gi + 13, fill: col, 'font-size': 11, 'font-weight': 'bold' });
+    lblE.textContent = fmtFreq(pEnd.freq);
+    svg.appendChild(lblE);
+
+    const step = Math.max(1, Math.floor(tr.points.length / 10));
+    for (let k = 0; k < tr.points.length; k += step) {
+      appendTableRow(tbody, tr.name, col, tr.points[k], z0);
+    }
+    if ((tr.points.length - 1) % step !== 0 && tr.points.length > 1) {
+      appendTableRow(tbody, tr.name, col, tr.points[tr.points.length - 1], z0);
+    }
+  });
+
+  svg.appendChild(hoverDot);
+}
+
+function appendTableRow(tbody, name, col, p, z0) {
+  const { r, x } = gammaToZ(p.gr, p.gi, z0);
+  const mag = Math.hypot(p.gr, p.gi);
+  const db = mag > 1e-9 ? (20 * Math.log10(mag)).toFixed(2) : '-∞';
+  const vswr = mag < 0.999 ? ((1 + mag) / (1 - mag)).toFixed(2) + ':1' : '∞';
+  const zStr = isFinite(r) ? `${r.toFixed(1)} ${x >= 0 ? '+' : '-'} j${Math.abs(x).toFixed(1)}` : '∞';
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td style="color:${col};font-weight:bold">${name}</td><td>${fmtFreq(p.freq)}</td><td>${zStr}</td><td>${db} dB</td><td>${vswr}</td>`;
+  tbody.appendChild(tr);
+}
+
+document.getElementById('smithSvg').addEventListener('mousemove', e => {
+  if (!parsedTraces.length) return;
+  const svg = e.currentTarget;
+  const rect = svg.getBoundingClientRect();
+  const mx = (e.clientX - rect.left) * (SVG_W / rect.width);
+  const my = (e.clientY - rect.top) * (SVG_H / rect.height);
+  const z0 = parseFloat(document.getElementById('z0Input').value) || 50;
+
+  let best = null, bestDist = 45, bestTrace = null;
+  parsedTraces.forEach((tr, ti) => {
+    tr.points.forEach(p => {
+      const px = CX + R * p.gr;
+      const py = CY - R * p.gi;
+      const d = Math.hypot(mx - px, my - py);
+      if (d < bestDist) {
+        bestDist = d; best = p; bestTrace = { name: tr.name, col: COLORS[ti % COLORS.length] };
+      }
+    });
+  });
+
+  const dot = document.getElementById('hoverDot');
+  if (!best) {
+    dot.setAttribute('cx', -100);
+    return;
+  }
+  dot.setAttribute('cx', CX + R * best.gr);
+  dot.setAttribute('cy', CY - R * best.gi);
+  dot.setAttribute('stroke', bestTrace.col);
+
+  const t = I18N[currentLang];
+  const { r, x } = gammaToZ(best.gr, best.gi, z0);
+  const mag = Math.hypot(best.gr, best.gi);
+  const ang = (Math.atan2(best.gi, best.gr) * 180 / Math.PI).toFixed(1);
+  const db = mag > 1e-9 ? (20 * Math.log10(mag)).toFixed(2) : '-∞';
+  const vswr = mag < 0.999 ? ((1 + mag) / (1 - mag)).toFixed(2) + ' : 1' : '∞';
+  const zStr = isFinite(r) ? `${r.toFixed(2)} ${x >= 0 ? '+' : '-'} j${Math.abs(x).toFixed(2)} Ω` : '∞';
+
+  document.getElementById('readout').innerHTML =
+    `<strong style="color:${bestTrace.col}">[${bestTrace.name}]</strong> <strong>${t.freqLbl}:</strong> ${fmtFreq(best.freq)} &nbsp;|&nbsp; ` +
+    `<strong>Z:</strong> ${zStr} (${fmtReactanceLC(best.freq, x)})<br>` +
+    `<strong>Γ:</strong> ${mag.toFixed(3)} ∠ ${ang}° (${db} dB) &nbsp;|&nbsp; <strong>${t.vswrLbl}:</strong> ${vswr}`;
+});
+
+document.getElementById('fileInput').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => { document.getElementById('rawInput').value = ev.target.result; plotData(); };
+  reader.readAsText(file);
+});
+
+const ta = document.getElementById('rawInput');
+ta.addEventListener('dragover', e => { e.preventDefault(); ta.classList.add('drop-active'); });
+ta.addEventListener('dragleave', () => ta.classList.remove('drop-active'));
+ta.addEventListener('drop', e => {
+  e.preventDefault(); ta.classList.remove('drop-active');
+  const file = e.dataTransfer.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => { ta.value = ev.target.result; plotData(); };
+  reader.readAsText(file);
+});
+
+function loadSample() { document.getElementById('rawInput').value = SAMPLE_DATA; plotData(); }
+function clearInput() { document.getElementById('rawInput').value = ''; plotData(); }
+
+function downloadSVG() {
+  const svg = document.getElementById('smithSvg');
+  const clone = svg.cloneNode(true);
+  const dot = clone.getElementById('hoverDot');
+  if (dot) dot.remove();
+  const src = '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(clone);
+  const blob = new Blob([src], { type: 'image/svg+xml;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'FIDES_Inc_Smith_Chart.svg';
+  a.click();
+}
+
+(function init() {
+  let savedLang = 'ko';
+  try { savedLang = localStorage.getItem('fides_smith_lang') || 'ko'; } catch (e) {}
+  setLang(I18N[savedLang] ? savedLang : 'ko');
+  loadSample();
+})();
+</script>
+</body>
+</html>
